@@ -1,0 +1,16 @@
+# Test Configuration
+# Rename this file to 'test_config.yaml' and fill in your details to run integration tests.
+
+portainer:
+  url: "http://localhost:9000"
+  endpoint_id: 1
+  
+  # Authentication Method 1: API Key (Recommended)
+  api_key: ""
+  
+  # Authentication Method 2: Username/Password (Uncomment to use)
+  # username: "admin"
+  # password: "password"
+
+# Set to true to run tests that connect to the real Portainer instance
+run_integration_tests: true
