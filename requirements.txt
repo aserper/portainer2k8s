@@ -1,5 +1,5 @@
 # Core dependencies
-requests>=2.32.5
+requests>=2.31.0  # Lower version for Python 3.8 compatibility
 pyyaml>=6.0.3
 
 # TUI dependencies
