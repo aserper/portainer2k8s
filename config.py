@@ -21,16 +21,16 @@ def config_exists() -> bool:
 
 def load_config() -> Optional[Dict[str, Any]]:
     """Load configuration from config.yaml.
-    
+
     Returns:
         Configuration dictionary or None if file doesn't exist or is invalid.
     """
     if not config_exists():
         return None
-    
+
     if yaml is None:
         return None
-        
+
     try:
         with open(CONFIG_FILE, "r") as f:
             config = yaml.safe_load(f)
@@ -46,9 +46,9 @@ def save_config(
     username: Optional[str] = None,
 ) -> None:
     """Save configuration to config.yaml.
-    
+
     Note: Passwords are NOT saved for security reasons.
-    
+
     Args:
         url: Portainer base URL
         endpoint_id: Portainer endpoint ID
@@ -57,7 +57,7 @@ def save_config(
     """
     if yaml is None:
         raise RuntimeError("PyYAML is required to save configuration")
-    
+
     config_data = {
         "portainer": {
             "url": url,
@@ -65,14 +65,14 @@ def save_config(
             "auth": {},
         }
     }
-    
+
     if api_key:
         config_data["portainer"]["auth"]["api_key"] = api_key
         config_data["portainer"]["auth"]["method"] = "api_key"
     elif username:
         config_data["portainer"]["auth"]["username"] = username
         config_data["portainer"]["auth"]["method"] = "username_password"
-    
+
     with open(CONFIG_FILE, "w") as f:
         yaml.safe_dump(config_data, f, sort_keys=False, default_flow_style=False)
 

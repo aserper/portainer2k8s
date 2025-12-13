@@ -40,7 +40,9 @@ class PortainerClient:
             token = self._login(username, password)
             self.session.headers["Authorization"] = f"Bearer {token}"
         else:
-            raise ValueError("Provide either an API key or username/password for Portainer")
+            raise ValueError(
+                "Provide either an API key or username/password for Portainer"
+            )
 
     def _login(self, username: str, password: str) -> str:
         response = self.session.post(
@@ -49,7 +51,9 @@ class PortainerClient:
             timeout=15,
         )
         if response.status_code != 200:
-            raise RuntimeError(f"Failed to authenticate: HTTP {response.status_code} {response.text}")
+            raise RuntimeError(
+                f"Failed to authenticate: HTTP {response.status_code} {response.text}"
+            )
 
         payload = response.json()
         return payload["jwt"]
@@ -58,15 +62,21 @@ class PortainerClient:
         """Retrieve a list of available endpoints (environments)."""
         # Try /api/endpoints (legacy) first
         try:
-            response = self.session.get(f"{self.base_url}/api/endpoints", params={"limit": 100}, timeout=15)
+            response = self.session.get(
+                f"{self.base_url}/api/endpoints", params={"limit": 100}, timeout=15
+            )
             if response.status_code == 404:
                 # Fallback to /api/environments (Portainer 2.19+)
-                response = self.session.get(f"{self.base_url}/api/environments", params={"limit": 100}, timeout=15)
-            
+                response = self.session.get(
+                    f"{self.base_url}/api/environments",
+                    params={"limit": 100},
+                    timeout=15,
+                )
+
             response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as e:
-             raise RuntimeError(f"Failed to retrieve endpoints: {e}")
+            raise RuntimeError(f"Failed to retrieve endpoints: {e}")
 
     def resolve_container_id(self, container_ref: str) -> str:
         """Allow users to reference a container by prefix or name."""
@@ -85,9 +95,13 @@ class PortainerClient:
                 matches.append(container_id)
 
         if not matches:
-            raise RuntimeError(f"No container matching '{container_ref}' on endpoint {self.endpoint_id}")
+            raise RuntimeError(
+                f"No container matching '{container_ref}' on endpoint {self.endpoint_id}"
+            )
         if len(matches) > 1:
-            raise RuntimeError(f"Multiple containers match '{container_ref}': {', '.join(matches)}")
+            raise RuntimeError(
+                f"Multiple containers match '{container_ref}': {', '.join(matches)}"
+            )
 
         return matches[0]
 
@@ -122,8 +136,13 @@ def build_volumes(mounts: Iterable[Dict[str, Any]]) -> Dict[str, List[Dict[str, 
     mount_defs: List[Dict[str, Any]] = []
 
     for index, mount in enumerate(mounts):
-        mount_name = sanitize_name(mount.get("Name") or mount.get("Source") or f"vol-{index}")
-        volume_mount = {"name": mount_name, "mountPath": mount.get("Destination", "/data")}
+        mount_name = sanitize_name(
+            mount.get("Name") or mount.get("Source") or f"vol-{index}"
+        )
+        volume_mount = {
+            "name": mount_name,
+            "mountPath": mount.get("Destination", "/data"),
+        }
         if mount.get("RW") is False or mount.get("ReadOnly"):
             volume_mount["readOnly"] = True
         mount_defs.append(volume_mount)
@@ -137,7 +156,11 @@ def build_volumes(mounts: Iterable[Dict[str, Any]]) -> Dict[str, List[Dict[str, 
                     "name": mount_name,
                     "hostPath": {
                         "path": source_path,
-                        "type": "DirectoryOrCreate" if mount.get("Propagation") else "Directory",
+                        "type": (
+                            "DirectoryOrCreate"
+                            if mount.get("Propagation")
+                            else "Directory"
+                        ),
                     },
                 }
             )
@@ -183,7 +206,9 @@ def build_k8s_documents(
     namespace: str,
 ) -> List[Dict[str, Any]]:
     config = container_details.get("Config", {})
-    container_name = sanitize_name(config.get("Hostname") or container_details.get("Name", "app"))
+    container_name = sanitize_name(
+        config.get("Hostname") or container_details.get("Name", "app")
+    )
     image = config.get("Image", "image:latest")
     env_vars = transform_env(config.get("Env", []))
     mounts = build_volumes(container_details.get("Mounts", []))
@@ -203,7 +228,8 @@ def build_k8s_documents(
         container_spec["volumeMounts"] = mounts["volume_mounts"]
     if ports:
         container_spec["ports"] = [
-            {"containerPort": port["targetPort"], "protocol": port["protocol"]} for port in ports
+            {"containerPort": port["targetPort"], "protocol": port["protocol"]}
+            for port in ports
         ]
 
     deployment: Dict[str, Any] = {
@@ -242,7 +268,9 @@ def build_k8s_documents(
 
 def dump_yaml(documents: Iterable[Dict[str, Any]]) -> str:
     if yaml:
-        return "\n---\n".join(yaml.safe_dump(doc, sort_keys=False).rstrip() for doc in documents)
+        return "\n---\n".join(
+            yaml.safe_dump(doc, sort_keys=False).rstrip() for doc in documents
+        )
 
     return "\n---\n".join(_fallback_yaml_dump(doc).rstrip() for doc in documents)
 
@@ -271,11 +299,14 @@ def _fallback_yaml_dump(node: Any, indent: int = 0) -> str:
 
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Convert a Portainer-managed container to a Kubernetes manifest.")
-    
+    parser = argparse.ArgumentParser(
+        description="Convert a Portainer-managed container to a Kubernetes manifest."
+    )
+
     # Try to load config for defaults
     try:
         from config import load_config
+
         config = load_config()
         if config and "portainer" in config:
             portainer_config = config["portainer"]
@@ -288,60 +319,81 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
             default_url = default_endpoint = default_api_key = default_username = None
     except Exception:
         default_url = default_endpoint = default_api_key = default_username = None
-    
+
     # Mode selection
     subparsers = parser.add_subparsers(dest="mode", help="Mode of operation")
-    
+
     # CLI mode
     cli_parser = subparsers.add_parser("cli", help="Command-line interface mode")
     cli_parser.add_argument(
-        "--url", 
-        required=(default_url is None), 
+        "--url",
+        required=(default_url is None),
         default=default_url,
-        help="Base URL of the Portainer instance, e.g. https://portainer.local (default from config.yaml)"
+        help="Base URL of the Portainer instance, e.g. https://portainer.local (default from config.yaml)",
     )
     cli_parser.add_argument(
-        "--endpoint", 
+        "--endpoint",
         required=(default_endpoint is None),
         type=int,
         default=default_endpoint,
-        help="Portainer endpoint ID (default from config.yaml)"
+        help="Portainer endpoint ID (default from config.yaml)",
     )
-    cli_parser.add_argument("--container", required=True, help="Container ID prefix or name to export")
-    cli_parser.add_argument("--namespace", default="default", help="Kubernetes namespace for generated resources")
+    cli_parser.add_argument(
+        "--container", required=True, help="Container ID prefix or name to export"
+    )
+    cli_parser.add_argument(
+        "--namespace",
+        default="default",
+        help="Kubernetes namespace for generated resources",
+    )
 
-    auth = cli_parser.add_mutually_exclusive_group(required=(default_api_key is None and default_username is None))
-    auth.add_argument("--api-key", default=default_api_key, help="Portainer API key (default from config.yaml)")
-    auth.add_argument("--username", default=default_username, help="Portainer username (requires --password, default from config.yaml)")
-    cli_parser.add_argument("--password", help="Portainer password (requires --username)")
+    auth = cli_parser.add_mutually_exclusive_group(
+        required=(default_api_key is None and default_username is None)
+    )
+    auth.add_argument(
+        "--api-key",
+        default=default_api_key,
+        help="Portainer API key (default from config.yaml)",
+    )
+    auth.add_argument(
+        "--username",
+        default=default_username,
+        help="Portainer username (requires --password, default from config.yaml)",
+    )
+    cli_parser.add_argument(
+        "--password", help="Portainer password (requires --username)"
+    )
 
     # TUI mode
-    tui_parser = subparsers.add_parser("tui", help="Terminal user interface mode (interactive)")
-    
+    tui_parser = subparsers.add_parser(
+        "tui", help="Terminal user interface mode (interactive)"
+    )
+
     # Default to CLI if no subcommand
     args = parser.parse_args(argv)
     if args.mode is None:
         args.mode = "cli"
         # Re-parse with CLI mode expectations for backward compatibility
         args = cli_parser.parse_args(argv)
-    
+
     return args
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = parse_args(argv)
-    
+
     # Launch TUI mode if requested
     if args.mode == "tui":
         try:
             from portainer_tui import run_tui
+
             run_tui()
             return 0
         except ImportError:
             raise SystemExit(
                 "TUI mode requires textual. Install with: pip install textual"
             )
-    
+
     # CLI mode (default)
     if args.username and not args.password:
         raise SystemExit("--username also requires --password")
@@ -364,4 +416,3 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-

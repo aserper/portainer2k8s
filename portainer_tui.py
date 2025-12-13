@@ -33,7 +33,6 @@ from portainer_to_k8s import (
 )
 
 
-
 class EndpointSelectScreen(Screen):
     """Screen to select an endpoint (environment)."""
 
@@ -335,9 +334,11 @@ class ConfigWizardScreen(Screen):
             # Fetch endpoints
             endpoints = client.get_endpoints()
             if not endpoints:
-                self.app.notify("No endpoints found on this Portainer instance", severity="warning")
+                self.app.notify(
+                    "No endpoints found on this Portainer instance", severity="warning"
+                )
                 return
-            
+
             # Store client and pending config
             self.app.client = client
             self.app.pending_config = {
@@ -345,10 +346,10 @@ class ConfigWizardScreen(Screen):
                 "api_key": api_key,
                 "username": username,
             }
-            
+
             # Move to endpoint selection
             self.app.push_screen(EndpointSelectScreen(endpoints))
-            
+
         except Exception as e:
             self.app.notify(f"Connection failed: {str(e)}", severity="error")
 
@@ -435,7 +436,9 @@ class WelcomeScreen(Screen):
 
             # Password field (only shown if using username auth)
             with Vertical(classes="form-group", id="password-field-group"):
-                yield Label("Password (required for username auth)", classes="form-label")
+                yield Label(
+                    "Password (required for username auth)", classes="form-label"
+                )
                 yield Input(
                     placeholder="Your Portainer password",
                     password=True,
@@ -464,10 +467,10 @@ class WelcomeScreen(Screen):
         if config and "portainer" in config:
             portainer_config = config["portainer"]
             auth_config = portainer_config.get("auth", {})
-            
+
             # Store config for connection
             self.app.config = config
-            
+
             # Show/hide password field based on auth method
             password_group = self.query_one("#password-field-group")
             if auth_config.get("method") == "username_password":
@@ -526,11 +529,11 @@ class WelcomeScreen(Screen):
                 username=username,
                 password=password,
             )
-            
+
             # Connection successful
             self.app.client = client
             self.app.push_screen(ContainerSelectScreen())
-            
+
         except Exception as e:
             self.app.notify(f"Connection failed: {str(e)}", severity="error")
 
@@ -869,9 +872,13 @@ class PreviewScreen(Screen):
             if process.returncode == 0:
                 self.app.notify("Manifest copied to clipboard", severity="information")
             else:
-                self.app.notify("xclip not found - clipboard copy failed", severity="warning")
+                self.app.notify(
+                    "xclip not found - clipboard copy failed", severity="warning"
+                )
         except Exception as e:
-            self.app.notify(f"Failed to copy to clipboard: {str(e)}", severity="warning")
+            self.app.notify(
+                f"Failed to copy to clipboard: {str(e)}", severity="warning"
+            )
 
 
 class PortainerToK8sApp(App):
@@ -918,7 +925,7 @@ class PortainerToK8sApp(App):
             self.container_details: Dict[str, Any] = {}
         if not hasattr(self, "config"):
             self.config: Optional[Dict[str, Any]] = None
-        
+
         # Check if configuration exists
         if config_exists():
             # Load existing config and show welcome screen

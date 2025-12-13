@@ -3,6 +3,7 @@ from unittest.mock import MagicMock, patch
 from portainer_tui import PortainerToK8sApp
 from portainer_to_k8s import PortainerClient
 
+
 @pytest.fixture
 def mock_client():
     client = MagicMock(spec=PortainerClient)
@@ -11,6 +12,7 @@ def mock_client():
     client.session = MagicMock()
     return client
 
+
 @pytest.mark.asyncio
 async def test_app_instantiation():
     """Test that the app can be instantiated."""
@@ -18,6 +20,7 @@ async def test_app_instantiation():
         app = PortainerToK8sApp()
         assert app is not None
         assert app.title == "Portainer to Kubernetes Converter"
+
 
 @pytest.mark.asyncio
 async def test_app_with_mock_client(mock_client):
