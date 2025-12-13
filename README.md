@@ -4,7 +4,7 @@
 
 [![Tests](https://img.shields.io/github/actions/workflow/status/aserper/portainer2k8s/tests.yml?style=for-the-badge&logo=github&label=Tests)](https://github.com/aserper/portainer2k8s/actions/workflows/tests.yml)
 [![GHCR](https://img.shields.io/badge/ghcr.io-portainer2k8s-blue?style=for-the-badge&logo=docker&logoColor=white)](https://github.com/aserper/portainer2k8s/pkgs/container/portainer2k8s)
-[![Supported Python versions](https://img.shields.io/badge/python-3.8%20%7C%203.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Supported Python versions](https://img.shields.io/badge/python-3.9%2B-blue.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
 [![GitHub stars](https://img.shields.io/github/stars/aserper/portainer2k8s.svg?style=social)](https://github.com/aserper/portainer2k8s)
