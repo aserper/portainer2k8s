@@ -1,7 +1,11 @@
 import os
+import sys
 import pytest
 import yaml
 from typing import Any, Dict, Optional
+
+# Add parent directory to path so we can import portainer modules
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 # Path to the test configuration file
 TEST_CONFIG_PATH = os.path.join(os.path.dirname(__file__), "test_config.yaml")
