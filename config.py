@@ -76,6 +76,9 @@ def save_config(
     with open(CONFIG_FILE, "w") as f:
         yaml.safe_dump(config_data, f, sort_keys=False, default_flow_style=False)
 
+    # Set restrictive permissions (owner read/write only) since file may contain API keys
+    os.chmod(CONFIG_FILE, 0o600)
+
 
 def delete_config() -> None:
     """Delete the configuration file."""
